@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Record a new public morna-db release in VERSION, CHANGELOG.md and the
-# README's "Current release" line. bin/SHA256SUMS is written separately by
+# Record a new public morna-db release in VERSION, CHANGELOG.md, the
+# README's "Current release" line and its release badge. bin/SHA256SUMS is written separately by
 # scripts/make-manifest.sh. Run by .github/workflows/release.yml; safe to run
 # by hand to preview the change.
 # Usage: scripts/set-release.sh <release> <binary version> <url> <sha256> <target> <date YYYY-MM-DD>
@@ -40,12 +40,20 @@ version.write_text('\n'.join(lines) + '\n')
 
 readme = Path('README.md')
 text = readme.read_text(encoding='utf-8')
-line = (f'Current release: **{release}** ({date}), `morna-db --version` prints `{binary_version}`, '
+prints = '' if binary_version == release else f', `morna-db --version` prints `{binary_version}`'
+line = (f'Current release: **{release}** ({date}){prints}, '
         f'{target}, [download]({url}), sha256 `{sha}`')
 new, n = re.subn(r'(<!-- current-release -->\n).*?(\n<!-- /current-release -->)',
                  lambda m: m.group(1) + line + m.group(2), text, flags=re.S)
 if n != 1:
     sys.exit('README.md has no <!-- current-release --> block')
+page = url.rsplit('/', 1)[0].replace('/releases/download/', '/releases/tag/')
+badge = (f'<a href="{page}"><img src="https://img.shields.io/badge/release-'
+         f'{release.replace("-", "--")}-brightgreen" alt="Release {release}"></a>')
+new, n = re.subn(r'(<!-- release-badge -->).*?(<!-- /release-badge -->)',
+                 lambda m: m.group(1) + badge + m.group(2), new, flags=re.S)
+if n != 1:
+    sys.exit('README.md has no <!-- release-badge --> block')
 readme.write_text(new, encoding='utf-8')
 
 changelog = Path('CHANGELOG.md')

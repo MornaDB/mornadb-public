@@ -9,9 +9,10 @@ SPDX-License-Identifier: Apache-2.0
 </p>
 
 <p align="center">
-  <a href="https://github.com/MornaDB/mornadb-public/actions"><img src="https://img.shields.io/badge/Main-in%20preparation-yellow?logo=github&logoColor=white" alt="Main"></a>
   <a href="https://github.com/MornaDB/mornadb-public/actions/workflows/lint.yml"><img src="https://github.com/MornaDB/mornadb-public/actions/workflows/lint.yml/badge.svg?branch=main" alt="Lint"></a>
-  <a href="https://github.com/MornaDB/mornadb-public/releases"><img src="https://img.shields.io/badge/release-soon-brightgreen" alt="Latest Release"></a>
+  <a href="https://github.com/MornaDB/mornadb-public/actions/workflows/results.yml"><img src="https://github.com/MornaDB/mornadb-public/actions/workflows/results.yml/badge.svg?branch=main" alt="Results JSON"></a>
+  <!-- release-badge --><a href="https://github.com/MornaDB/ClickBench/releases/tag/mornadb-0.1.0"><img src="https://img.shields.io/badge/release-0.1.0-brightgreen" alt="Release 0.1.0"></a><!-- /release-badge -->
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
 </p>
 
 ## MornaDB
