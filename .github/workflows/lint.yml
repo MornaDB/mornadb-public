@@ -1,0 +1,87 @@
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    name: Shell scripts
+    runs-on: ubuntu-latest
+    env:
+      SHELLCHECK_VERSION: "0.12.0"
+      SHELLCHECK_SHA256: 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: List shell scripts
+        run: |
+          {
+            git ls-files '*.sh'
+            git ls-files 'benchmarks/clickbench/clickbench-submission/mornadb/' |
+              grep -E '/(install|start|stop|check|load|query|data-size|wait_stopped)$'
+          } | sort -u > "$RUNNER_TEMP/shell-files"
+          cat "$RUNNER_TEMP/shell-files"
+      - name: bash -n
+        run: |
+          status=0
+          while read -r f; do bash -n "$f" || status=1; done < "$RUNNER_TEMP/shell-files"
+          exit $status
+      - name: Install shellcheck
+        run: |
+          tarball="shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz"
+          curl -fsSL -o "$RUNNER_TEMP/$tarball" \
+            "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/$tarball"
+          echo "${SHELLCHECK_SHA256}  $RUNNER_TEMP/$tarball" | sha256sum -c --strict
+          tar -xJf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/shellcheck-v${SHELLCHECK_VERSION}" >> "$GITHUB_PATH"
+      - name: shellcheck
+        # Warnings and errors fail the job; info and style notes are printed only.
+        run: |
+          shellcheck --version
+          xargs -d '\n' shellcheck --external-sources --severity=warning < "$RUNNER_TEMP/shell-files"
+
+  python:
+    name: Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Syntax
+        run: git ls-files -z '*.py' | xargs -0 python -m py_compile
+      - name: ruff
+        run: |
+          python -m pip install --disable-pip-version-check ruff==0.17.6
+          git ls-files -z '*.py' | xargs -0 ruff check --output-format=github
+      - name: Unit tests (infra/gcp/single-node)
+        working-directory: infra/gcp/single-node
+        run: python -m unittest test_deploy
+
+  terraform:
+    name: Terraform (infra/gcp/single-node)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/gcp/single-node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_wrapper: false
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff
+      - name: terraform init (no backend, no credentials)
+        run: terraform init -backend=false -input=false
+      - name: terraform validate
+        run: terraform validate

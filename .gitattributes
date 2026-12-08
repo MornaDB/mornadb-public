@@ -1,0 +1,25 @@
+# Normalise text to LF in the repository.
+* text=auto eol=lf
+
+# Scripts run on Linux and must keep LF line endings on every checkout.
+*.sh text eol=lf
+*.py text eol=lf
+benchmarks/clickbench/clickbench-submission/mornadb/install      text eol=lf
+benchmarks/clickbench/clickbench-submission/mornadb/start        text eol=lf
+benchmarks/clickbench/clickbench-submission/mornadb/stop         text eol=lf
+benchmarks/clickbench/clickbench-submission/mornadb/check        text eol=lf
+benchmarks/clickbench/clickbench-submission/mornadb/load         text eol=lf
+benchmarks/clickbench/clickbench-submission/mornadb/query        text eol=lf
+benchmarks/clickbench/clickbench-submission/mornadb/data-size    text eol=lf
+benchmarks/clickbench/clickbench-submission/mornadb/wait_stopped text eol=lf
+
+# Raw results and logs are kept byte for byte.
+benchmarks/*/results/** -text
+*.log -text
+
+# Binaries.
+*.png binary
+bin/** binary
+drivers/** binary
+bin/*.md text eol=lf
+drivers/*.md text eol=lf

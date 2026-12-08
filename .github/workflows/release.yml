@@ -1,0 +1,187 @@
+name: Release binary
+
+# Records a new public morna-db binary: downloads it, checks its SHA-256, that
+# it is a Linux x86-64 ELF and what `morna-db --version` prints, then opens a
+# pull request that updates VERSION, bin/SHA256SUMS, CHANGELOG.md and the
+# README's "Current release" line. It never pushes to main; a maintainer
+# reviews and merges the pull request.
+#
+# Triggers:
+# - workflow_dispatch, with the binary's URL and expected SHA-256 (the private
+#   engine repository's release job dispatches it this way);
+# - a published release in this repository with two assets, `morna-db` and
+#   `morna-db.sha256` (first field: the digest). The tag (v1.2.3 or 1.2.3)
+#   names the release.
+# Running it twice for the same release updates the same branch and pull
+# request; when VERSION already names the binary, it does nothing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release version, e.g. 0.1.0 (must match `morna-db --version`)
+        required: true
+      binary_url:
+        description: https URL of the morna-db binary
+        required: true
+      sha256:
+        description: Expected SHA-256 of the binary (64 hex)
+        required: true
+      release_date:
+        description: Release date YYYY-MM-DD (default today, UTC)
+        required: false
+      release_tag:
+        description: Tag written in bin/SHA256SUMS (default v<release>)
+        required: false
+      target:
+        description: Build target
+        required: false
+        default: linux-x86_64-v3
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-binary
+  cancel-in-progress: false
+
+jobs:
+  pull-request:
+    name: Open the release pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      # A GitHub App or fine-grained token lets the pull request trigger the
+      # other workflows; with the default token they do not run on it.
+      GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          token: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
+
+      - name: Resolve the release
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_RELEASE: ${{ inputs.release }}
+          IN_URL: ${{ inputs.binary_url }}
+          IN_SHA: ${{ inputs.sha256 }}
+          IN_DATE: ${{ inputs.release_date }}
+          IN_TAG: ${{ inputs.release_tag }}
+          IN_TARGET: ${{ inputs.target }}
+          TAG_NAME: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = release ]; then
+            release=${TAG_NAME#v}
+            tag=$TAG_NAME
+            assets=$(gh api "repos/$REPO/releases/tags/$TAG_NAME" --jq '.assets')
+            url=$(jq -r '.[] | select(.name == "morna-db") | .browser_download_url' <<<"$assets")
+            sum_url=$(jq -r '.[] | select(.name == "morna-db.sha256") | .browser_download_url' <<<"$assets")
+            [ -n "$url" ] && [ -n "$sum_url" ] || { echo "release needs assets morna-db and morna-db.sha256"; exit 1; }
+            sha=$(curl -fsSL "$sum_url" | awk '{print $1; exit}')
+            date=$(date -u +%F)
+            target=linux-x86_64-v3
+          else
+            release=$IN_RELEASE
+            url=$IN_URL
+            sha=$IN_SHA
+            date=${IN_DATE:-$(date -u +%F)}
+            tag=${IN_TAG:-v$IN_RELEASE}
+            target=${IN_TARGET:-linux-x86_64-v3}
+          fi
+          sha=$(tr 'A-F' 'a-f' <<<"$sha")
+          [[ $release =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]] || { echo "release must look like 1.2.3"; exit 1; }
+          [[ $tag =~ ^[0-9A-Za-z._-]+$ ]] || { echo "bad release tag"; exit 1; }
+          [[ $url =~ ^https://[^[:space:]]+$ ]] || { echo "binary URL must be https"; exit 1; }
+          [[ $sha =~ ^[0-9a-f]{64}$ ]] || { echo "sha256 must be 64 hex digits"; exit 1; }
+          {
+            echo "RELEASE=$release"
+            echo "RELEASE_TAG=$tag"
+            echo "BINARY_URL=$url"
+            echo "BINARY_SHA256=$sha"
+            echo "RELEASE_DATE=$date"
+            echo "TARGET=$target"
+          } >> "$GITHUB_ENV"
+
+      - name: Download and check the binary
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/morna-db" "$BINARY_URL"
+          echo "$BINARY_SHA256  $RUNNER_TEMP/morna-db" | sha256sum -c --strict
+          kind=$(file -b "$RUNNER_TEMP/morna-db")
+          echo "$kind"
+          grep -q '^ELF 64-bit LSB .*x86-64' <<<"$kind" || { echo "not a Linux x86-64 ELF binary"; exit 1; }
+          chmod +x "$RUNNER_TEMP/morna-db"
+          out=$("$RUNNER_TEMP/morna-db" --version)
+          echo "$out"
+          binary_version=$(sed -n 's/^morna-db \([0-9A-Za-z.+-]*\)$/\1/p' <<<"$out" | head -1)
+          [ -n "$binary_version" ] || { echo "unexpected --version output"; exit 1; }
+          echo "BINARY_VERSION=$binary_version" >> "$GITHUB_ENV"
+          if [ "$binary_version" != "$RELEASE" ]; then
+            echo "::warning::morna-db --version prints $binary_version; the release is $RELEASE"
+          fi
+
+      - name: Stop if VERSION already names this binary
+        run: |
+          set -euo pipefail
+          # shellcheck source=/dev/null
+          . ./VERSION
+          if [ "$MORNA_RELEASE" = "$RELEASE" ] && [ "$MORNA_DB_SHA256" = "$BINARY_SHA256" ]; then
+            echo "VERSION already names $RELEASE ($BINARY_SHA256); nothing to do"
+            echo "UP_TO_DATE=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Update VERSION, SHA256SUMS, CHANGELOG.md and README.md
+        if: env.UP_TO_DATE != '1'
+        run: |
+          set -euo pipefail
+          ENGINE_VERSION=$RELEASE BUILT=$RELEASE_DATE \
+            scripts/make-manifest.sh "$RELEASE_TAG" - - "$RUNNER_TEMP/morna-db"
+          scripts/set-release.sh "$RELEASE" "$BINARY_VERSION" "$BINARY_URL" "$BINARY_SHA256" "$TARGET" "$RELEASE_DATE"
+          rm -f bin/morna-db
+          git status --short
+          git diff
+
+      - name: Push the branch and open the pull request
+        if: env.UP_TO_DATE != '1'
+        run: |
+          set -euo pipefail
+          branch="release/morna-db-$RELEASE"
+          [ "$branch" != main ] || exit 1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          lease=""
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            git fetch --depth 1 origin "refs/heads/$branch:refs/remotes/origin/$branch"
+            if git show "origin/$branch:VERSION" | grep -qx "MORNA_DB_SHA256=$BINARY_SHA256"; then
+              echo "branch $branch already records this binary"
+              skip_push=1
+            fi
+            lease="--force-with-lease=refs/heads/$branch:$(git rev-parse "origin/$branch")"
+          fi
+          if [ -z "${skip_push:-}" ]; then
+            git switch -c "$branch"
+            git add VERSION bin/SHA256SUMS CHANGELOG.md README.md
+            git commit -s -m "Release morna-db $RELEASE ($BINARY_VERSION)" \
+              -m "Binary: $BINARY_URL" -m "SHA-256: $BINARY_SHA256"
+            git push ${lease:+"$lease"} origin "HEAD:refs/heads/$branch"
+          fi
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            body=$(printf '%s\n' \
+              "Records the public morna-db binary for release $RELEASE." \
+              "" \
+              "- Binary: $BINARY_URL" \
+              "- SHA-256: \`$BINARY_SHA256\` (checked by this workflow)" \
+              "- \`morna-db --version\`: \`$BINARY_VERSION\`" \
+              "- Target: $TARGET" \
+              "- Date: $RELEASE_DATE" \
+              "" \
+              "Updates VERSION, bin/SHA256SUMS, CHANGELOG.md and the README's current-release line. Review and merge by hand.")
+            gh pr create --base main --head "$branch" --title "Release morna-db $RELEASE" --body "$body"
+          fi

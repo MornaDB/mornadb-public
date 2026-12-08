@@ -1,0 +1,34 @@
+# Datasets and loaded databases live outside the repo (see DATASETS.md).
+data/
+db/
+out/
+
+# Terraform state and secrets
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!terraform.tfvars.example
+crash.log
+
+# Debug or unsigned builds never enter the repo: bin/ and drivers/ hold only
+# stripped, signed release binaries listed in bin/SHA256SUMS.
+*.pdb
+*.dSYM/
+*-debug
+*-prof
+
+*.pyc
+__pycache__/
+.pytest_cache/
+
+# Release binaries are downloaded (scripts/verify-binaries.sh --fetch, docker/)
+# from the URL in VERSION; the repository keeps only bin/SHA256SUMS.
+/bin/morna-db
+/bin/morna-clickbench
+/drivers/go-ycsb
+*.part
+
+# Results of docker/ runs.
+/docker/results/

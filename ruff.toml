@@ -1,0 +1,6 @@
+# Settings for `ruff check`, as run by .github/workflows/lint.yml.
+
+[lint]
+# The Python scripts carry a shebang but are run as `python3 <script>`; the
+# executable bit is not set in git.
+extend-ignore = ["EXE001"]

@@ -1,0 +1,11 @@
+# The build context is the repository root; send only what the image needs.
+*
+!VERSION
+!bin/SHA256SUMS
+!benchmarks/clickbench/clickbench-submission/mornadb/
+!docker/entrypoint.sh
+benchmarks/clickbench/clickbench-submission/mornadb/results
+benchmarks/clickbench/clickbench-submission/mornadb/morna-db
+benchmarks/clickbench/clickbench-submission/mornadb/morna-data
+benchmarks/clickbench/clickbench-submission/mornadb/*.parquet
+benchmarks/clickbench/clickbench-submission/mornadb/*.log

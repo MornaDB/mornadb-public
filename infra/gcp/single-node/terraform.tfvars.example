@@ -1,0 +1,11 @@
+# Example only: the choices listed in ../../METHODOLOGY.md.
+project_id          = "YOUR_GCP_PROJECT"
+region              = "us-central1"
+zone                = "us-central1-a"
+name                = "mornadb-single"
+machine_type        = "c4-highcpu-16"
+data_disk_type      = "hyperdisk-balanced"
+data_disk_gb        = 200
+client_machine_type = "c4-standard-8"
+billing_account     = ""
+budget_usd          = 200

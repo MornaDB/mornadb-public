@@ -1,0 +1,71 @@
+name: Reproduction problem
+description: You ran the kit and got a different answer, a different timing or an error.
+title: "[Reproduction]: "
+labels: ["reproduction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for running the kit. A wrong answer digest is a correctness
+        finding and is handled before any timing question. Do not report
+        security vulnerabilities here; see SECURITY.md.
+  - type: dropdown
+    id: benchmark
+    attributes:
+      label: Benchmark
+      options:
+        - ClickBench (submission, clickbench-submission/)
+        - ClickBench (embedded harness, run-local.sh or run-gcp.sh)
+        - YCSB
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What differs
+      options:
+        - Answer digest mismatch
+        - Timing outside the published tolerance
+        - Error or crash
+        - Load row count or data size
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands run
+      description: The exact commands, unchanged.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: binaries
+    attributes:
+      label: Binaries
+      description: The SHA256SUMS lines of the binaries you ran.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: machine
+    attributes:
+      label: Machine
+      description: Cloud instance type or hardware; paste machine.txt or lscpu, memory, disk and kernel.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: dataset
+    attributes:
+      label: Dataset
+      description: Source and checksums of the dataset files you loaded.
+      render: text
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected and observed
+      description: What the published result or expected digest says, and what you got. Attach the output folder or the relevant logs.
+    validations:
+      required: true

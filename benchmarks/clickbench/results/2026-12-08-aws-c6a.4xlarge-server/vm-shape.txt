@@ -1,0 +1,5 @@
+16
+               total        used        free      shared  buff/cache   available
+Mem:              30           0          29           0           0          29
+/dev/root       484G  2.0G  482G   1% /
+x86_64

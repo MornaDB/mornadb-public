@@ -1,0 +1,30 @@
+# Run MornaDB's ClickBench entry in Docker. See docker/README.md.
+#   docker compose -f docker/compose.yml build
+#   docker compose -f docker/compose.yml run --rm clickbench full
+name: mornadb-clickbench
+
+services:
+  clickbench:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      platforms: [linux/amd64]
+    image: mornadb-clickbench:local
+    platform: linux/amd64
+    # ClickBench drops the kernel page cache (/proc/sys/vm/drop_caches)
+    # before each query's first try; that needs a privileged container.
+    privileged: true
+    environment:
+      MACHINE: ${MACHINE:-docker}
+      # The concurrent-QPS test (10 connections for 600 s, as published);
+      # empty means the driver default. Set BENCH_CONCURRENT_DURATION=0 to skip it.
+      BENCH_CONCURRENT_DURATION: ${BENCH_CONCURRENT_DURATION:-}
+    command: ["full"]
+    volumes:
+      # hits.parquet and the loaded database: kept between runs.
+      - bench:/bench
+      # Results, readable on the host.
+      - ${RESULTS_DIR:-./results}:/results
+
+volumes:
+  bench:

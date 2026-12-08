@@ -1,0 +1,35 @@
+name: Script bug
+description: A script, query file, workflow or document in this repository is wrong.
+title: "[Script]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a problem reproducing a published number, use the Reproduction
+        problem form. Do not report security vulnerabilities here; see SECURITY.md.
+  - type: input
+    id: file
+    attributes:
+      label: File
+      description: Path of the script or document.
+      placeholder: benchmarks/clickbench/run-local.sh
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong
+      description: What you ran, what you expected and what happened. Paste errors as text.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS and version, shell, and the versions of tools involved.
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix
+      description: Optional. A pull request is welcome; see CONTRIBUTING.md.

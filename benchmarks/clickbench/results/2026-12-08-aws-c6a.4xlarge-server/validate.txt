@@ -1,0 +1,1 @@
+validate-results.py: no complaints about mornadb
