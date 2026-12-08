@@ -13,6 +13,8 @@ SPDX-License-Identifier: Apache-2.0
   <a href="https://github.com/MornaDB/mornadb-public/actions/workflows/results.yml"><img src="https://github.com/MornaDB/mornadb-public/actions/workflows/results.yml/badge.svg?branch=main" alt="Results JSON"></a>
   <!-- release-badge --><a href="https://github.com/MornaDB/mornadb-public/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/release-0.1.0-brightgreen" alt="Release 0.1.0"></a><!-- /release-badge -->
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
+  <a href="https://beta.mornadb.com/"><img src="https://img.shields.io/badge/try-the%20beta-6d5dfc" alt="Try the MornaDB beta"></a>
+  <a href="https://github.com/MornaDB/mornadb-public/stargazers"><img src="https://img.shields.io/github/stars/MornaDB/mornadb-public?style=social" alt="Star MornaDB on GitHub"></a>
 </p>
 
 ## MornaDB
@@ -413,6 +415,11 @@ scripts/verify-binaries.sh --fetch
 
 Numbers from Docker on macOS or Windows, or from other hardware, are not
 comparable with the published round.
+
+If you reproduced the numbers, or this kit helped you, please
+[star the repository](https://github.com/MornaDB/mornadb-public/stargazers):
+it helps other people find it. To try MornaDB itself, join the
+[beta](https://beta.mornadb.com/).
 
 ## Reporting a result or a discrepancy
 
