@@ -427,6 +427,11 @@ Open an issue with your `log.txt`, the results JSON, `machine.txt` if you
 have it, and the SHA-256 of the binary you ran. A query that fails or returns
 a different answer is a correctness finding and matters more than any timing.
 
+For questions, use [Discussions](https://github.com/MornaDB/mornadb-public/discussions):
+ask in [Q&A](https://github.com/MornaDB/mornadb-public/discussions/categories/q-a),
+and post the numbers you got on your own hardware in
+[Show and tell](https://github.com/MornaDB/mornadb-public/discussions/categories/show-and-tell).
+
 ## License
 
 The scripts, queries and documents in this repository are licensed under the
