@@ -23,6 +23,19 @@ Verify before running anything:
 ../scripts/verify-binaries.sh
 ```
 
+## Versions
+
+Each public release has a folder, `bin/<version>/`, with its `SHA256SUMS` and a
+README: where to download the binary, its checksum, target and licence. The
+binaries themselves are assets of this repository's
+[releases](https://github.com/MornaDB/mornadb-public/releases), since GitHub does
+not accept files over 100 MB. The files directly in `bin/` describe the
+current release, the one [`../VERSION`](../VERSION) names.
+
+| Version | Date | Target | Folder |
+| --- | --- | --- | --- |
+| 0.1.0 | 2026-12-08 | Linux x86-64 (x86-64-v3) | [`0.1.0/`](0.1.0/) |
+
 ## SHA256SUMS format
 
 ```
@@ -34,10 +47,10 @@ Verify before running anything:
 
 ## Size note
 
-`morna-db` and `morna-clickbench` are expected to be tens of megabytes each.
-GitHub rejects files over 100 MB and warns over 50 MB; if a build crosses
-50 MB, track it with Git LFS (`git lfs track "bin/*" "drivers/*"`) before
-committing.
+`morna-db` 0.1.0 is 208 MB. GitHub rejects files over 100 MB, and Git LFS
+downloads count against a bandwidth quota, so release binaries are not
+committed: they are assets of the release named in their version folder.
+`bin/morna-db` and `bin/morna-clickbench` are ignored by git for that reason.
 
 ## For the release engineer
 

@@ -3,3 +3,9 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/MornaDB/mornadb-public/security/advisories/new
     about: Report vulnerabilities privately. Do not open a public issue.
+  - name: Ask a question
+    url: https://github.com/MornaDB/mornadb-public/discussions/categories/q-a
+    about: Questions about the kit, running the benchmark or MornaDB itself.
+  - name: Share your own run
+    url: https://github.com/MornaDB/mornadb-public/discussions/categories/show-and-tell
+    about: Post the numbers you got on your own hardware.

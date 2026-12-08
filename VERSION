@@ -4,7 +4,7 @@
 # CHANGELOG.md and the README's "Current release" line. Do not edit by hand.
 MORNA_RELEASE=0.1.0
 MORNA_DB_VERSION=0.1.0
-MORNA_DB_URL=https://github.com/MornaDB/ClickBench/releases/download/mornadb-0.1.0/morna-db
+MORNA_DB_URL=https://github.com/MornaDB/mornadb-public/releases/download/v0.1.0/morna-db
 MORNA_DB_SHA256=6ac82746608f0adbb28ef90f686fe814ef75bd1817bc5f757dd1d8d3a6b933ca
 MORNA_DB_TARGET=linux-x86_64-v3
 MORNA_RELEASE_DATE=2026-12-08

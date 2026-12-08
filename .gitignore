@@ -27,6 +27,8 @@ __pycache__/
 # from the URL in VERSION; the repository keeps only bin/SHA256SUMS.
 /bin/morna-db
 /bin/morna-clickbench
+/bin/*/morna-db
+/bin/*/morna-clickbench
 /drivers/go-ycsb
 *.part
 

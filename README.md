@@ -11,8 +11,10 @@ SPDX-License-Identifier: Apache-2.0
 <p align="center">
   <a href="https://github.com/MornaDB/mornadb-public/actions/workflows/lint.yml"><img src="https://github.com/MornaDB/mornadb-public/actions/workflows/lint.yml/badge.svg?branch=main" alt="Lint"></a>
   <a href="https://github.com/MornaDB/mornadb-public/actions/workflows/results.yml"><img src="https://github.com/MornaDB/mornadb-public/actions/workflows/results.yml/badge.svg?branch=main" alt="Results JSON"></a>
-  <!-- release-badge --><a href="https://github.com/MornaDB/ClickBench/releases/tag/mornadb-0.1.0"><img src="https://img.shields.io/badge/release-0.1.0-brightgreen" alt="Release 0.1.0"></a><!-- /release-badge -->
+  <!-- release-badge --><a href="https://github.com/MornaDB/mornadb-public/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/release-0.1.0-brightgreen" alt="Release 0.1.0"></a><!-- /release-badge -->
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
+  <a href="https://beta.mornadb.com/"><img src="https://img.shields.io/badge/try-the%20beta-6d5dfc" alt="Try the MornaDB beta"></a>
+  <a href="https://github.com/MornaDB/mornadb-public/stargazers"><img src="https://img.shields.io/github/stars/MornaDB/mornadb-public?style=social" alt="Star MornaDB on GitHub"></a>
 </p>
 
 ## MornaDB
@@ -346,7 +348,7 @@ Per-query times, caveats and what has not been measured are in
 ## Current release
 
 <!-- current-release -->
-Current release: **0.1.0** (2026-12-08), linux-x86_64-v3, [download](https://github.com/MornaDB/ClickBench/releases/download/mornadb-0.1.0/morna-db), sha256 `6ac82746608f0adbb28ef90f686fe814ef75bd1817bc5f757dd1d8d3a6b933ca`
+Current release: **0.1.0** (2026-12-08), linux-x86_64-v3, [download](https://github.com/MornaDB/mornadb-public/releases/download/v0.1.0/morna-db), sha256 `6ac82746608f0adbb28ef90f686fe814ef75bd1817bc5f757dd1d8d3a6b933ca`
 <!-- /current-release -->
 
 Linux x86-64 only; the build needs a CPU with AVX2 (x86-64-v3). The same
@@ -414,11 +416,21 @@ scripts/verify-binaries.sh --fetch
 Numbers from Docker on macOS or Windows, or from other hardware, are not
 comparable with the published round.
 
+If you reproduced the numbers, or this kit helped you, please
+[star the repository](https://github.com/MornaDB/mornadb-public/stargazers):
+it helps other people find it. To try MornaDB itself, join the
+[beta](https://beta.mornadb.com/).
+
 ## Reporting a result or a discrepancy
 
 Open an issue with your `log.txt`, the results JSON, `machine.txt` if you
 have it, and the SHA-256 of the binary you ran. A query that fails or returns
 a different answer is a correctness finding and matters more than any timing.
+
+For questions, use [Discussions](https://github.com/MornaDB/mornadb-public/discussions):
+ask in [Q&A](https://github.com/MornaDB/mornadb-public/discussions/categories/q-a),
+and post the numbers you got on your own hardware in
+[Show and tell](https://github.com/MornaDB/mornadb-public/discussions/categories/show-and-tell).
 
 ## License
 
