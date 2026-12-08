@@ -22,4 +22,5 @@ benchmarks/*/results/** -text
 bin/** binary
 drivers/** binary
 bin/*.md text eol=lf
+bin/*/*.md text eol=lf
 drivers/*.md text eol=lf
